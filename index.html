@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Şanslı'nın Yuvası</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#fdf2e9">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .room-day { background: linear-gradient(180deg, #fff5eb 0%, #ffe8d6 60%, #f5d0b5 100%); color: #4a3728; }
+        .room-night { background: linear-gradient(180deg, #1a1b3a 0%, #2d2654 60%, #1e1836 100%); color: #f3e8ff; }
+        .room-bath { background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 60%, #7dd3fc 100%); color: #0c4a6e; }
+        .room-kitchen { background: linear-gradient(180deg, #fef9c3 0%, #fde68a 60%, #fcd34d 100%); color: #78350f; }
+        .room-bedroom { background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 60%, #c4b5fd 100%); color: #3b0764; }
+
+        .floor-day { background: linear-gradient(180deg, #e6b89c 0%, #d49a7a 100%); border-top: 4px solid #c98a68; }
+        .floor-night { background: linear-gradient(180deg, #272245 0%, #191530 100%); border-top: 4px solid #3c3466; }
+        .floor-bath { background: repeating-linear-gradient(90deg, #f0f9ff 0px, #f0f9ff 38px, #bae6fd 38px, #bae6fd 40px); border-top: 4px solid #38bdf8; }
+        .floor-kitchen { background: repeating-linear-gradient(90deg, #fffbeb 0px, #fffbeb 42px, #fcd34d 42px, #fcd34d 44px); border-top: 4px solid #d97706; }
+        .floor-bedroom { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); border-top: 4px solid #6d28d9; }
+
+        .room-tab-active {
+            background: #f97316 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+        }
+
+        .draggable-item {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            position: relative;
+            z-index: 45;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.18));
+        }
+        .draggable-item.dragging {
+            cursor: grabbing;
+            filter: drop-shadow(0 16px 20px rgba(0,0,0,0.28));
+            z-index: 80;
+            transition: none;
+        }
+        .tool-disabled {
+            opacity: 0.35;
+            filter: grayscale(0.8);
+            pointer-events: none;
+        }
+
+        @keyframes puffShake {
+            0%, 100% { transform: scale(1.18, 1.12) rotate(0deg); }
+            25% { transform: scale(1.22, 1.10) rotate(-1.5deg); }
+            75% { transform: scale(1.22, 1.10) rotate(1.5deg); }
+        }
+        .cat-fluffy {
+            animation: puffShake 0.45s ease-in-out 3;
+            transform: scale(1.16, 1.10);
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.85));
+        }
+
+        @keyframes breathe { 0%, 100% { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.03) scaleX(1.02); } }
+        @keyframes tailWag { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(14deg); } }
+        @keyframes purrVibrate { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-0.5deg); } 75% { transform: translateX(2px) rotate(0.5deg); } }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(0.6); opacity: 1; } 100% { transform: translateY(-90px) scale(1.2); opacity: 0; } }
+        @keyframes waterDrop { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(65px); opacity: 0; } }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+        @keyframes zzzFloat { 0% { transform: translate(0, 0) scale(0.7); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(35px, -70px) scale(1.3); opacity: 0; } }
+        @keyframes confettiFall { 0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+        @keyframes yarnRollAcross {
+            0% { transform: translate(-110px, 0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            45% { transform: translate(25px, 0) rotate(380deg); }
+            85% { transform: translate(-20px, 0) rotate(740deg); opacity: 1; }
+            100% { transform: translate(-100px, -10px) rotate(900deg); opacity: 0; }
+        }
+        @keyframes catPlayChase {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-18px) translateY(-14px); }
+            65% { transform: translateX(26px) translateY(-18px); }
+        }
+        @keyframes toastPop {
+            0% { transform: translate(-50%, 16px) scale(0.95); opacity: 0; }
+            15%, 85% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -10px) scale(0.95); opacity: 0; }
+        }
+
+        .yarn-active { animation: yarnRollAcross 4.2s ease-in-out forwards; }
+        .cat-playing { animation: catPlayChase 4.2s ease-in-out forwards; }
+        .cat-breathing { animation: breathe 3s ease-in-out infinite; transform-origin: bottom center; }
+        .cat-tail { animation: tailWag 2.8s ease-in-out infinite; transform-origin: 65px 155px; }
+        .cat-purr { animation: purrVibrate 0.15s linear infinite; }
+        .cat-at-bowl { transform: translateX(-78px) translateY(6px) scale(0.96); }
+        .cat-curled { transform: translateY(16px) scale(1.06, 0.78); }
+        .toast-msg { animation: toastPop 2.6s ease-in-out forwards; }
+        .floating-effect { position: absolute; pointer-events: none; animation: floatUp 1.3s ease-out forwards; z-index: 40; font-size: 1.6rem; }
+        .soap-bubble {
+            position: absolute; border-radius: 999px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, rgba(186, 230, 253, 0.85));
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            pointer-events: none; z-index: 35; animation: floatUp 1.8s ease-out forwards;
+        }
+        .water-drop {
+            position: absolute; width: 7px; height: 11px; border-radius: 999px;
+            background: #38bdf8; pointer-events: none; z-index: 36;
+            animation: waterDrop 0.85s ease-in forwards;
+        }
+        .zzz-effect { position: absolute; pointer-events: none; animation: zzzFloat 2.4s ease-out infinite; font-weight: 900; color: #c4b5fd; }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle 2.5s ease-in-out infinite; }
+        .confetti-piece { position: fixed; width: 10px; height: 10px; border-radius: 2px; pointer-events: none; z-index: 100; animation: confettiFall 3s linear forwards; }
+    </style>
+</head>
+<body class="room-day min-h-screen w-full flex flex-col transition-colors duration-700">
+
+    <!-- ==================== 1. KİLİT EKRANI (Şifresiz Dene Kaldırıldı) ==================== -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-5 room-day">
+        <div class="w-full max-w-md bg-white/85 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-orange-100 p-6 sm:p-8 text-center">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-orange-100 border-4 border-white shadow-md flex items-center justify-center overflow-hidden">
+                <svg viewBox="0 0 120 120" class="w-16 h-16">
+                    <polygon points="22,52 30,15 55,38" fill="#1f2937"/>
+                    <polygon points="28,48 33,24 49,39" fill="#fda4af"/>
+                    <polygon points="98,52 90,15 65,38" fill="#1f2937"/>
+                    <polygon points="92,48 87,24 71,39" fill="#fda4af"/>
+                    <ellipse cx="60" cy="68" rx="40" ry="34" fill="#1f2937"/>
+                    <path d="M35,75 Q60,58 85,75 Q80,101 60,101 Q40,101 35,75 Z" fill="#ffffff"/>
+                    <circle cx="60" cy="74" r="5" fill="#1f2937"/>
+                    <circle cx="44" cy="60" r="6" fill="#fef3c7"/>
+                    <circle cx="44" cy="60" r="3.5" fill="#111827"/>
+                    <circle cx="42.5" cy="58.5" r="1.3" fill="#ffffff"/>
+                    <circle cx="76" cy="60" r="6" fill="#fef3c7"/>
+                    <circle cx="76" cy="60" r="3.5" fill="#111827"/>
+                    <circle cx="74.5" cy="58.5" r="1.3" fill="#ffffff"/>
+                    <polygon points="56,69 64,69 60,74" fill="#fb7185"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-amber-950 tracking-tight mb-2">Şanslı'nın Yuvası</h1>
+            <p class="text-xs font-bold uppercase tracking-widest text-orange-500 mb-4">🔒 Sadece İkimize Özel</p>
+            <div class="bg-orange-50/90 border border-orange-200 rounded-2xl p-4 mb-5">
+                <p class="text-sm font-bold text-amber-900 italic">
+                    "Burası aramızda ne olursa olsun bakmakla sorumlu olduğumuz minik bebeğimizi büyüteceğimiz yer küslük kabul etmez!"
+                </p>
+            </div>
+            <div class="space-y-3">
+                <input id="secretInput" type="password" placeholder="Özel şifremizi gir..."
+                    class="w-full px-4 py-3 rounded-2xl border-2 border-orange-200 focus:border-orange-400 focus:outline-none text-center font-bold text-amber-950 bg-white" />
+                <p id="lockError" class="text-xs font-bold text-rose-500 hidden">Şifre yanlış oldu, tekrar dene! 🔒</p>
+                <button id="unlockBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-400 to-rose-400 text-white font-extrabold shadow-lg active:scale-[0.98] transition">
+                    Şanslı'nın Yanına Gir 🐾
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ONAY UYARI MODALI ==================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-5 bg-black/40 backdrop-blur-xs">
+        <div class="w-full max-w-xs bg-white rounded-3xl shadow-2xl border-2 border-orange-200 p-5 text-center">
+            <div class="text-4xl mb-2">🥺</div>
+            <h2 class="text-lg font-black text-amber-950 mb-1">Minik Bir Uyarı!</h2>
+            <p id="confirmText" class="text-sm font-bold text-amber-900/90 mb-4 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="confirmCancelBtn" class="py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-sm transition">Vazgeç</button>
+                <button id="confirmProceedBtn" class="py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm shadow transition">Yine de Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== AKSESUAR DOLABI MODALI ==================== -->
+    <div id="closetModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-5 bg-black/40 backdrop-blur-xs">
+        <div class="w-full max-w-xs bg-white rounded-3xl shadow-2xl border-2 border-pink-200 p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-black text-amber-950">🎀 Aksesuar Dolabı</h2>
+                <button id="closeClosetBtn" class="w-8 h-8 rounded-full bg-amber-100 font-black text-amber-900">✕</button>
+            </div>
+            <p class="text-[11px] font-bold text-amber-800/80 mb-3">Level atladıkça yeni eşyalar açılır!</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button data-acc="none" class="acc-btn p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 font-extrabold text-xs text-amber-950">✨ Sade</button>
+                <button data-acc="bow" class="acc-btn p-3 rounded-2xl border-2 border-rose-200 bg-rose-50 font-extrabold text-xs text-rose-950">🎀 Papyon (Lv.1)</button>
+                <button data-acc="hat" class="acc-btn p-3 rounded-2xl border-2 border-purple-200 bg-purple-50 font-extrabold text-xs text-purple-950">🌙 Şapka (Lv.2)</button>
+                <button data-acc="glasses" class="acc-btn p-3 rounded-2xl border-2 border-sky-200 bg-sky-50 font-extrabold text-xs text-sky-950">🕶️ Gözlük (Lv.3)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ORTAK ANI / NOT DEFTERİ MODALI ==================== -->
+    <div id="notesModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-5 bg-black/40 backdrop-blur-xs">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border-2 border-amber-200 p-5 flex flex-col max-h-[80vh]">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-black text-amber-950">💌 Ortak Anı Defteri</h2>
+                <button id="closeNotesBtn" class="w-8 h-8 rounded-full bg-amber-100 font-black text-amber-900">✕</button>
+            </div>
+            <div class="flex gap-2 mb-3">
+                <input id="noteInput" type="text" maxlength="120" placeholder="Birbirinize tatlı bir not bırakın..."
+                    class="flex-1 px-3 py-2 rounded-2xl border-2 border-amber-200 text-xs font-bold text-amber-950 focus:outline-none focus:border-orange-400" />
+                <button id="addNoteBtn" class="px-4 py-2 rounded-2xl bg-orange-500 text-white text-xs font-extrabold">Bırak</button>
+            </div>
+            <div id="notesList" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs font-bold text-amber-950">
+                <p class="text-center text-amber-800/60 py-4">Henüz not yok. İlk notu sen bırak! 🐾</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. ANA OYUN ALANI ==================== -->
+    <div id="gameContainer" class="hidden flex-col min-h-screen w-full max-w-lg mx-auto relative">
+
+        <!-- Üst Bar -->
+        <header class="px-4 pt-3 pb-2 flex items-center justify-between z-20">
+            <div>
+                <h1 class="text-lg font-black tracking-tight">🐾 Şanslı'nın Yuvası</h1>
+                <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <p id="syncStatus" class="text-[11px] font-bold opacity-80 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        <span id="syncText">Canlı Online</span>
+                    </p>
+                    <span id="stageBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-200/90 text-amber-950">Lv.1 • Yavru</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="openClosetBtn" title="Aksesuar Dolabı" class="w-9 h-9 rounded-full bg-pink-100 hover:bg-pink-200 shadow-sm flex items-center justify-center text-base">🎀</button>
+                <button id="openNotesBtn" title="Ortak Not Defteri" class="w-9 h-9 rounded-full bg-amber-100 hover:bg-amber-200 shadow-sm flex items-center justify-center text-base">💌</button>
+                <button id="soundToggleBtn" class="w-9 h-9 rounded-full bg-white/75 shadow-sm flex items-center justify-center text-base">🔊</button>
+            </div>
+        </header>
+
+        <!-- İhtiyaç Barları -->
+        <section class="px-4 py-1.5 z-20">
+            <div class="bg-white/70 backdrop-blur-md rounded-3xl p-3 shadow-sm border border-white/60 grid grid-cols-2 gap-x-4 gap-y-2">
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold mb-1 text-amber-950"><span>🍖 Tokluk</span><span id="hungerVal">55%</span></div>
+                    <div class="h-2.5 bg-amber-950/10 rounded-full overflow-hidden"><div id="hungerBar" class="h-full bg-gradient-to-r from-orange-400 to-amber-500 rounded-full transition-all duration-500" style="width:55%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold mb-1 text-amber-950"><span>✨ Temizlik</span><span id="cleanVal">75%</span></div>
+                    <div class="h-2.5 bg-amber-950/10 rounded-full overflow-hidden"><div id="cleanBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-400 rounded-full transition-all duration-500" style="width:75%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold mb-1 text-amber-950"><span>🌙 Enerji</span><span id="energyVal">80%</span></div>
+                    <div class="h-2.5 bg-amber-950/10 rounded-full overflow-hidden"><div id="energyBar" class="h-full bg-gradient-to-r from-indigo-400 to-purple-500 rounded-full transition-all duration-500" style="width:80%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs font-extrabold mb-1 text-amber-950"><span>💖 Mutluluk</span><span id="happyVal">65%</span></div>
+                    <div class="h-2.5 bg-amber-950/10 rounded-full overflow-hidden"><div id="happyBar" class="h-full bg-gradient-to-r from-pink-400 to-rose-500 rounded-full transition-all duration-500" style="width:65%"></div></div>
+                </div>
+                <div id="healBarContainer" class="col-span-2">
+                    <div class="flex justify-between text-xs font-extrabold mb-1 text-amber-950"><span id="healLabel">🩹 Sol Arka Bacak İyileşme</span><span id="healVal">0%</span></div>
+                    <div class="h-2.5 bg-amber-950/10 rounded-full overflow-hidden"><div id="healBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+                <div class="col-span-2">
+                    <div class="flex justify-between text-[11px] font-extrabold mb-1 text-amber-900"><span id="growthLabel">🌱 Büyüme (Yavru)</span><span id="growthVal">0 / 100 XP</span></div>
+                    <div class="h-2 bg-amber-950/10 rounded-full overflow-hidden"><div id="growthBar" class="h-full bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 rounded-full transition-all duration-500" style="width:0%"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toast -->
+        <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+        <!-- Oyun Sahnesi -->
+        <main id="roomStage" class="flex-1 relative flex flex-col items-center justify-end pb-16 min-h-[290px] overflow-hidden">
+            <div id="nightStars" class="absolute inset-0 pointer-events-none hidden">
+                <div class="star w-1.5 h-1.5 top-[12%] left-[15%]"></div>
+                <div class="star w-2 h-2 top-[20%] left-[78%]" style="animation-delay:0.8s"></div>
+                <div class="star w-1.5 h-1.5 top-[15%] left-[88%]" style="animation-delay:1.1s"></div>
+                <div class="star w-1.5 h-1.5 top-[35%] left-[10%]" style="animation-delay:1.9s"></div>
+            </div>
+
+            <div id="moodBubble" class="absolute top-3 px-4 py-1.5 rounded-full bg-white/85 shadow-sm text-xs font-extrabold text-amber-950 z-20 text-center max-w-[90%]">
+                Miyav! Bugün çok tatlı bir gün 🐾
+            </div>
+
+            <div id="zzzLayer" class="hidden absolute top-1/3 right-1/3 pointer-events-none z-30">
+                <span class="zzz-effect text-2xl">Z</span>
+                <span class="zzz-effect text-xl" style="animation-delay:0.8s; left:10px;">z</span>
+            </div>
+
+            <div id="yarnBallAnim" class="hidden absolute bottom-20 text-4xl pointer-events-none z-30">🧶</div>
+
+            <!-- SALON -->
+            <div id="toolsSalon" class="absolute right-4 top-16 flex flex-col items-center gap-3 z-30">
+                <div class="flex flex-col items-center">
+                    <div id="toolYarn" class="draggable-item text-5xl select-none" title="Şanslı'ya sürükle">🧶</div>
+                    <span id="cdYarn" class="mt-0.5 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-950/75 text-white">Hazır</span>
+                </div>
+                <div id="bandageWrapper" class="flex flex-col items-center">
+                    <div id="toolBandage" class="draggable-item text-5xl select-none" title="Bacak pansumanı için sürükle">🩹</div>
+                    <span id="cdHeal" class="mt-0.5 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-950/75 text-white">Hazır</span>
+                </div>
+            </div>
+
+            <!-- MUTFAK -->
+            <div id="toolsKitchen" class="hidden absolute inset-0 pointer-events-none z-30">
+                <div class="absolute right-4 top-16 flex flex-col items-center pointer-events-auto">
+                    <div id="toolFoodBag" class="draggable-item text-5xl select-none flex flex-col items-center" title="Mama kabına sürükle">
+                        <span>🛍️</span>
+                        <span class="text-[8px] font-black bg-orange-600 text-white px-1.5 rounded -mt-2">MAMA</span>
+                    </div>
+                    <span id="cdFeed" class="mt-1 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-950/75 text-white">Hazır</span>
+                </div>
+
+                <div id="foodBowlTarget" class="absolute bottom-5 left-4 w-28 h-20 flex flex-col items-center justify-end pointer-events-auto">
+                    <svg viewBox="0 0 120 80" class="w-full h-full drop-shadow-lg">
+                        <g id="kibblePile" style="opacity:0; transition: opacity 0.4s;">
+                            <ellipse cx="60" cy="34" rx="40" ry="13" fill="#78350f"/>
+                            <circle cx="42" cy="30" r="5" fill="#92400e"/>
+                            <circle cx="54" cy="26" r="5.5" fill="#451a03"/>
+                            <circle cx="67" cy="28" r="5" fill="#92400e"/>
+                            <circle cx="78" cy="32" r="4.5" fill="#451a03"/>
+                            <circle cx="58" cy="34" r="5" fill="#b45309"/>
+                            <circle cx="49" cy="35" r="4.5" fill="#451a03"/>
+                            <circle cx="71" cy="35" r="5" fill="#78350f"/>
+                        </g>
+                        <path d="M12,36 L108,36 L98,74 Q60,80 22,74 Z" fill="#f43f5e" stroke="#be123c" stroke-width="3"/>
+                        <ellipse cx="60" cy="36" rx="48" ry="10" fill="none" stroke="#fda4af" stroke-width="4"/>
+                        <text x="60" y="61" text-anchor="middle" fill="#ffffff" font-family="Nunito, sans-serif" font-weight="900" font-size="14" letter-spacing="1.2">ŞANSLI</text>
+                    </svg>
+                    <span id="bowlPercentLabel" class="text-[9px] font-black text-amber-950 bg-white/80 px-2 rounded-full -mt-1">Boş</span>
+                </div>
+            </div>
+
+            <!-- BANYO -->
+            <div id="toolsBath" class="hidden absolute right-4 top-14 flex flex-col items-center gap-3 z-30">
+                <div class="flex flex-col items-center">
+                    <div id="toolSoap" class="draggable-item text-5xl select-none" title="5 sn boyunca gezdir">🧼</div>
+                    <span class="text-[9px] font-black text-sky-950 bg-white/70 px-1.5 rounded-full">Sabun (5s)</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div id="toolShower" class="draggable-item text-5xl select-none" title="3 sn boyunca gezdir">🚿</div>
+                    <span class="text-[9px] font-black text-sky-950 bg-white/70 px-1.5 rounded-full">Duş (3s)</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div id="toolTowel" class="draggable-item text-5xl select-none" title="10 sn boyunca gezdir">🧺</div>
+                    <span class="text-[9px] font-black text-sky-950 bg-white/70 px-1.5 rounded-full">Havlu (10s)</span>
+                </div>
+                <span id="cdBath" class="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-950/75 text-white">Hazır</span>
+            </div>
+
+            <!-- Banyo İlerleme Çubuğu -->
+            <div id="bathProgressBox" class="hidden absolute left-4 top-14 bg-white/90 rounded-2xl px-3 py-1.5 shadow-md z-30 w-40">
+                <div id="bathProgressLabel" class="text-[10px] font-black text-sky-900 mb-1">🧼 Köpürtülüyor...</div>
+                <div class="h-2 bg-sky-100 rounded-full overflow-hidden">
+                    <div id="bathProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-500 rounded-full transition-all duration-75" style="width:0%"></div>
+                </div>
+            </div>
+
+            <!-- YATAK ODASI -->
+            <div id="toolsBedroom" class="hidden absolute right-4 top-16 flex flex-col items-center gap-2 z-30">
+                <div id="toolBlanket" class="draggable-item flex flex-col items-center select-none" title="Şanslı'nın üstüne ört">
+                    <svg viewBox="0 0 80 54" class="w-16 h-12">
+                        <rect x="4" y="6" width="72" height="42" rx="10" fill="#a78bfa" stroke="#6d28d9" stroke-width="3"/>
+                        <path d="M12,18 H68 M12,30 H68 M12,42 H68" stroke="#ede9fe" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                        <text x="40" y="34" text-anchor="middle" font-size="16">🌙</text>
+                    </svg>
+                    <span class="text-[9px] font-black text-purple-950 bg-white/80 px-2 rounded-full">Battaniye</span>
+                </div>
+            </div>
+
+            <!-- Şanslı -->
+            <div id="catWrapper" class="relative z-20 cursor-pointer cat-breathing transition-transform duration-700">
+                <div id="catFoamOverlay" class="absolute inset-0 pointer-events-none z-30 transition-opacity duration-150" style="opacity:0">
+                    <div class="w-10 h-10 rounded-full bg-white/95 border border-sky-200 absolute top-14 left-12 shadow-sm"></div>
+                    <div class="w-8 h-8 rounded-full bg-white/95 border border-sky-200 absolute top-20 right-14 shadow-sm"></div>
+                    <div class="w-12 h-12 rounded-full bg-white/95 border border-sky-200 absolute top-28 left-20 shadow-sm"></div>
+                    <div class="w-7 h-7 rounded-full bg-white/95 border border-sky-200 absolute top-12 right-20 shadow-sm"></div>
+                </div>
+
+                <div id="catWetOverlay" class="absolute inset-0 pointer-events-none z-30 text-2xl transition-opacity duration-150" style="opacity:0">
+                    <span class="absolute top-14 left-16">💧</span>
+                    <span class="absolute top-24 right-16">💧</span>
+                    <span class="absolute top-28 left-24">💧</span>
+                </div>
+
+                <svg id="catTarget" viewBox="0 0 220 220" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-xl transition-transform duration-500">
+                    <path class="cat-tail" d="M70,155 Q30,145 25,110 Q23,95 38,98 Q48,100 45,115 Q42,132 72,140" fill="#1f2937"/>
+                    <ellipse cx="110" cy="145" rx="52" ry="44" fill="#1f2937"/>
+                    <ellipse cx="110" cy="146" rx="28" ry="30" fill="#ffffff"/>
+                    <ellipse cx="78" cy="175" rx="18" ry="14" fill="#1f2937"/>
+                    <g id="legBandage">
+                        <rect x="64" y="166" width="24" height="16" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                        <path d="M72,174 H80 M76,170 V178" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    <ellipse cx="142" cy="175" rx="18" ry="14" fill="#1f2937"/>
+                    <ellipse cx="94" cy="182" rx="12" ry="9" fill="#ffffff"/>
+                    <ellipse cx="126" cy="182" rx="12" ry="9" fill="#ffffff"/>
+                    <polygon points="72,82 78,42 104,66" fill="#1f2937"/>
+                    <polygon points="78,78 82,52 98,68" fill="#fda4af"/>
+                    <polygon points="148,82 142,42 116,66" fill="#1f2937"/>
+                    <polygon points="142,78 138,52 122,68" fill="#fda4af"/>
+                    <ellipse cx="110" cy="96" rx="44" ry="38" fill="#1f2937"/>
+                    <path d="M84,104 Q110,88 136,104 Q130,130 110,130 Q90,130 84,104 Z" fill="#ffffff"/>
+                    <g id="eyesOpen">
+                        <circle cx="93" cy="90" r="7.5" fill="#fef3c7"/>
+                        <circle cx="93" cy="90" r="4.5" fill="#111827"/>
+                        <circle cx="91" cy="88" r="1.6" fill="#ffffff"/>
+                        <circle cx="127" cy="90" r="7.5" fill="#fef3c7"/>
+                        <circle cx="127" cy="90" r="4.5" fill="#111827"/>
+                        <circle cx="125" cy="88" r="1.6" fill="#ffffff"/>
+                    </g>
+                    <g id="eyesClosed" class="hidden">
+                        <path d="M85,91 Q93,97 101,91" stroke="#fef3c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M119,91 Q127,97 135,91" stroke="#fef3c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </g>
+                    <polygon points="105,101 115,101 110,107" fill="#fb7185"/>
+                    <path d="M103,111 Q110,117 117,111" stroke="#1f2937" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M72,102 L52,98 M72,108 L52,110 M148,102 L168,98 M148,108 L168,110" stroke="#e5e7eb" stroke-width="1.8" stroke-linecap="round"/>
+
+                    <!-- Aksesuar 1: Kırmızı Papyon -->
+                    <g id="accBow" class="hidden">
+                        <polygon points="94,132 110,138 94,145" fill="#e11d48"/>
+                        <polygon points="126,132 110,138 126,145" fill="#e11d48"/>
+                        <circle cx="110" cy="138" r="5" fill="#fb7185"/>
+                    </g>
+                    <!-- Aksesuar 2: Uyku Şapkası -->
+                    <g id="accHat" class="hidden">
+                        <path d="M82,64 Q112,24 148,54 Q132,68 82,64 Z" fill="#7c3aed" stroke="#5b21b6" stroke-width="2"/>
+                        <circle cx="148" cy="54" r="6" fill="#fef3c7"/>
+                    </g>
+                    <!-- Aksesuar 3: Güneş Gözlüğü -->
+                    <g id="accGlasses" class="hidden">
+                        <rect x="81" y="82" width="24" height="16" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <rect x="115" y="82" width="24" height="16" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <line x1="105" y1="89" x2="115" y2="89" stroke="#38bdf8" stroke-width="2.5"/>
+                    </g>
+                </svg>
+
+                <div id="catBlanketOverlay" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 w-44 h-24 z-30 pointer-events-auto cursor-pointer" title="Uyandırmak için dokun">
+                    <svg viewBox="0 0 180 95" class="w-full h-full drop-shadow-xl">
+                        <path d="M10,32 Q90,10 170,32 L176,86 Q90,94 4,86 Z" fill="#8b5cf6" stroke="#5b21b6" stroke-width="3"/>
+                        <path d="M16,52 Q90,34 164,52" stroke="#ddd6fe" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.65"/>
+                        <path d="M14,70 Q90,56 166,70" stroke="#ddd6fe" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.65"/>
+                        <text x="90" y="64" text-anchor="middle" fill="#fef3c7" font-size="16">✨</text>
+                    </svg>
+                </div>
+            </div>
+
+            <div id="roomFloor" class="absolute bottom-0 inset-x-0 h-16 floor-day transition-colors duration-700 z-10"></div>
+        </main>
+
+        <!-- Alt Bar: SADECE ODA TUŞLARI (Alt boşluk artırıldı) -->
+        <footer class="px-4 pb-6 pt-2 z-20 space-y-2">
+            <div class="grid grid-cols-4 gap-2 bg-white/70 backdrop-blur-md p-1.5 rounded-2xl shadow-sm">
+                <button data-room="day" class="room-tab room-tab-active py-2.5 rounded-xl text-xs font-extrabold transition">🏡 Salon</button>
+                <button data-room="kitchen" class="room-tab py-2.5 rounded-xl text-xs font-extrabold text-amber-950/80 transition">🍽️ Mutfak</button>
+                <button data-room="bath" class="room-tab py-2.5 rounded-xl text-xs font-extrabold text-amber-950/80 transition">🛁 Banyo</button>
+                <button data-room="bedroom" class="room-tab py-2.5 rounded-xl text-xs font-extrabold text-amber-950/80 transition">🛏️ Yatak</button>
+            </div>
+            <div class="bg-white/60 backdrop-blur-sm rounded-2xl p-2 text-[10px] font-bold text-amber-950 max-h-12 overflow-y-auto">
+                <div id="syncLog" class="space-y-0.5">
+                    <div>🟢 Sistem hazır. Kimlik: <span id="clientIdLabel"></span></div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        var TEST_MODE = false;
+        var FIREBASE_DB_URL = "https://sansli-yuvasi-default-rtdb.europe-west1.firebasedatabase.app";
+
+        var FEED_DURATION_MS = TEST_MODE ? 20 * 1000 : 10 * 60 * 1000;
+        var COOLDOWNS = TEST_MODE ? {
+            feed: 25 * 1000, bath: 20 * 1000, play: 12 * 1000, heal: 15 * 1000
+        } : {
+            feed: 4 * 60 * 60 * 1000,
+            bath: 6 * 60 * 60 * 1000,
+            play: 2 * 60 * 60 * 1000,
+            heal: 4 * 60 * 60 * 1000
+        };
+
+        var SURPRISE_QUOTES = [
+            "Bugün ikinizin de çok tatlı olduğu gün! 💖",
+            "Bana bu kadar güzel baktığınız için teşekkürler 🐾",
+            "Küsmek yok, yoksa mırmır yapmam! 😤",
+            "İkinizle büyümeyi çok seviyorum ✨",
+            "Arada bir beni okşayın, çok hoşuma gidiyor 🥰"
+        ];
+
+        var STORAGE_KEY = 'sanslinin_yuvasi_sync_v8';
+        var CHANNEL_NAME = 'sansli_realtime_channel_v8';
+        var CLIENT_ID = 'Cihaz-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        document.getElementById('clientIdLabel').textContent = CLIENT_ID;
+
+        var defaultState = {
+            hunger: 55, clean: 75, energy: 80, happy: 65, heal: 0,
+            bowlLevel: 0, xp: 0, level: 1, room: 'day', sleeping: false,
+            bathStep: 0, foamOpacity: 0, wetOpacity: 0,
+            accessory: 'none',
+            notes: [],
+            nextFeedAt: 0, nextBathAt: 0, nextPlayAt: 0, nextHealAt: 0,
+            lastTickAt: Date.now(), updatedAt: Date.now(), lastBy: CLIENT_ID, lastAction: 'Başlangıç'
+        };
+
+        var state = loadLocalState();
+        var soundOn = true;
+        var bc = null;
+        var pendingConfirmAction = null;
+        try { if ('BroadcastChannel' in window) bc = new BroadcastChannel(CHANNEL_NAME); } catch (e) {}
+
+        function loadLocalState() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : Object.assign({}, defaultState);
+            } catch (e) { return Object.assign({}, defaultState); }
+        }
+
+        function clamp(v) { return Math.max(0, Math.min(100, Math.round(v))); }
+
+        function formatRemaining(targetTs) {
+            var diff = targetTs - Date.now();
+            if (diff <= 0) return null;
+            var sec = Math.ceil(diff / 1000);
+            var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+            if (h > 0) return h + 's ' + m + 'dk';
+            if (m > 0) return m + 'dk ' + s + 'sn';
+            return s + 'sn';
+        }
+
+        function addLog(msg) {
+            var log = document.getElementById('syncLog');
+            var line = document.createElement('div');
+            var time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            line.textContent = '[' + time + '] ' + msg;
+            log.prepend(line);
+        }
+
+        function showToast(text) {
+            var c = document.getElementById('toastContainer');
+            var el = document.createElement('div');
+            el.className = 'toast-msg px-4 py-1.5 rounded-full bg-amber-950/90 text-white text-xs font-extrabold shadow-lg text-center max-w-[90vw]';
+            el.textContent = text;
+            c.appendChild(el);
+            setTimeout(function() { el.remove(); }, 2700);
+        }
+
+        function askConfirm(text, onProceed) {
+            document.getElementById('confirmText').textContent = text;
+            document.getElementById('confirmModal').classList.remove('hidden');
+            pendingConfirmAction = onProceed;
+        }
+        document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            pendingConfirmAction = null;
+            showToast('Tamam, Şanslı mamasını bekleyecek 💖');
+        });
+        document.getElementById('confirmProceedBtn').addEventListener('click', function() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            var fn = pendingConfirmAction; pendingConfirmAction = null;
+            if (fn) fn();
+        });
+
+        function playTone(freq, dur) {
+            if (!soundOn) return;
+            try {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                var ctx = new AudioCtx();
+                var osc = ctx.createOscillator(), g = ctx.createGain();
+                osc.frequency.setValueAtTime(freq || 540, ctx.currentTime);
+                g.gain.setValueAtTime(0.07, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.12));
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + (dur || 0.12));
+            } catch (e) {}
+        }
+
+        function spawnEffect(emoji) {
+            var stage = document.getElementById('roomStage');
+            var el = document.createElement('div');
+            el.className = 'floating-effect'; el.textContent = emoji;
+            el.style.left = (40 + Math.random() * 20) + '%'; el.style.bottom = '170px';
+            stage.appendChild(el);
+            setTimeout(function() { el.remove(); }, 1400);
+        }
+
+        function spawnBubbles(count) {
+            var stage = document.getElementById('roomStage');
+            for (var j = 0; j < count; j++) {
+                var b = document.createElement('div');
+                b.className = 'soap-bubble';
+                var sz = 10 + Math.random() * 14;
+                b.style.width = sz + 'px'; b.style.height = sz + 'px';
+                b.style.left = (34 + Math.random() * 32) + '%';
+                b.style.bottom = (110 + Math.random() * 60) + 'px';
+                stage.appendChild(b);
+                (function(el) { setTimeout(function() { el.remove(); }, 1800); })(b);
+            }
+        }
+
+        function spawnWaterDrops(count) {
+            var stage = document.getElementById('roomStage');
+            for (var j = 0; j < count; j++) {
+                var d = document.createElement('div');
+                d.className = 'water-drop';
+                d.style.left = (36 + Math.random() * 28) + '%';
+                d.style.top = '115px';
+                d.style.animationDelay = (Math.random() * 0.2) + 's';
+                stage.appendChild(d);
+                (function(el) { setTimeout(function() { el.remove(); }, 950); })(d);
+            }
+        }
+
+        function triggerFluff() {
+            var svg = document.getElementById('catTarget');
+            svg.classList.add('cat-fluffy');
+            showToast('Pofuduk oldu! Tüyleri kabardı 🤣✨');
+            setTimeout(function() { svg.classList.remove('cat-fluffy'); }, 8000);
+        }
+
+        function spawnConfetti() {
+            var colors = ['#fb7185', '#fbbf24', '#34d399', '#60a5fa', '#c084fc'];
+            for (var i = 0; i < 24; i++) {
+                var c = document.createElement('div');
+                c.className = 'confetti-piece';
+                c.style.left = (Math.random() * 100) + 'vw';
+                c.style.background = colors[i % colors.length];
+                document.body.appendChild(c);
+                (function(el) { setTimeout(function() { el.remove(); }, 3100); })(c);
+            }
+        }
+
+        function syncRealTime() {
+            var now = Date.now();
+            var elapsed = now - (state.lastTickAt || now);
+            if (elapsed < 0) elapsed = 0;
+            state.lastTickAt = now;
+
+            if (state.room === 'kitchen' && state.bowlLevel > 0 && !state.sleeping) {
+                var eaten = (elapsed / FEED_DURATION_MS) * 100;
+                var actualEaten = Math.min(state.bowlLevel, eaten);
+                state.bowlLevel = Math.max(0, state.bowlLevel - actualEaten);
+                state.hunger = Math.min(100, state.hunger + actualEaten * 0.45);
+                if (state.bowlLevel <= 0.05) state.bowlLevel = 0;
+            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function pushState(actionText, fromRemote) {
+            if (!fromRemote) {
+                state.updatedAt = Date.now();
+                state.lastTickAt = state.updatedAt;
+                state.lastBy = CLIENT_ID;
+                state.lastAction = actionText;
+            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            if (!fromRemote && bc) { try { bc.postMessage(state); } catch (e) {} }
+            if (!fromRemote && FIREBASE_DB_URL) {
+                fetch(FIREBASE_DB_URL + '/sansli.json', {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(state)
+                }).catch(function() {});
+            }
+            updateUI();
+        }
+
+        function applyRemoteState(incoming) {
+            if (!incoming || incoming.updatedAt <= state.updatedAt) return;
+            state = Object.assign({}, defaultState, incoming);
+            if (!Array.isArray(state.notes)) state.notes = [];
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            addLog('🔄 ' + incoming.lastBy + ': ' + incoming.lastAction);
+            showToast('⚡ ' + incoming.lastAction);
+            playTone(680, 0.09);
+            updateUI();
+            renderNotes();
+        }
+
+        if (bc) bc.onmessage = function(e) { applyRemoteState(e.data); };
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_KEY && e.newValue) {
+                try { applyRemoteState(JSON.parse(e.newValue)); } catch (err) {}
+            }
+        });
+
+        function renderNotes() {
+            var list = document.getElementById('notesList');
+            if (!state.notes || state.notes.length === 0) {
+                list.innerHTML = '<p class="text-center text-amber-800/60 py-4">Henüz not yok. İlk notu sen bırak! 🐾</p>';
+                return;
+            }
+            list.innerHTML = '';
+            state.notes.forEach(function(n) {
+                var card = document.createElement('div');
+                card.className = 'p-2.5 rounded-2xl bg-amber-50 border border-amber-200';
+                card.innerHTML = '<div class="text-[10px] text-amber-700/80 mb-0.5">' + (n.time || '') + ' • ' + (n.by || '') + '</div><div>' + n.text.replace(/</g, '&lt;') + '</div>';
+                list.appendChild(card);
+            });
+        }
+
+        function updateCooldownLabels() {
+            var fRem = formatRemaining(state.nextFeedAt);
+            document.getElementById('cdFeed').textContent = fRem ? fRem : 'Hazır';
+            document.getElementById('toolFoodBag').classList.toggle('tool-disabled', !!fRem || state.bowlLevel > 0);
+
+            var pRem = formatRemaining(state.nextPlayAt);
+            document.getElementById('cdYarn').textContent = pRem ? pRem : 'Hazır';
+            document.getElementById('toolYarn').classList.toggle('tool-disabled', !!pRem);
+
+            var hRem = formatRemaining(state.nextHealAt);
+            document.getElementById('cdHeal').textContent = hRem ? hRem : 'Hazır';
+            document.getElementById('toolBandage').classList.toggle('tool-disabled', !!hRem);
+
+            var bRem = formatRemaining(state.nextBathAt);
+            document.getElementById('cdBath').textContent = bRem ? bRem : 'Hazır';
+            document.getElementById('toolSoap').classList.toggle('tool-disabled', !!bRem || state.bathStep !== 0);
+            document.getElementById('toolShower').classList.toggle('tool-disabled', state.bathStep !== 1);
+            document.getElementById('toolTowel').classList.toggle('tool-disabled', state.bathStep !== 2);
+        }
+
+        function updateUI() {
+            function setBar(idB, idV, v) {
+                document.getElementById(idB).style.width = clamp(v) + '%';
+                document.getElementById(idV).textContent = clamp(v) + '%';
+            }
+            setBar('hungerBar', 'hungerVal', state.hunger);
+            setBar('cleanBar', 'cleanVal', state.clean);
+            setBar('energyBar', 'energyVal', state.energy);
+            setBar('happyBar', 'happyVal', state.happy);
+            setBar('healBar', 'healVal', state.heal);
+
+            var stage = state.level < 3 ? 'Yavru' : (state.level < 6 ? 'Genç' : 'Yetişkin');
+            document.getElementById('stageBadge').textContent = 'Lv.' + state.level + ' • ' + stage;
+            document.getElementById('growthLabel').textContent = '🌱 Büyüme (' + stage + ')';
+            document.getElementById('growthVal').textContent = state.xp + ' / 100 XP';
+            document.getElementById('growthBar').style.width = clamp(state.xp) + '%';
+
+            // Aksesuarlar
+            document.getElementById('accBow').classList.toggle('hidden', state.accessory !== 'bow');
+            document.getElementById('accHat').classList.toggle('hidden', state.accessory !== 'hat');
+            document.getElementById('accGlasses').classList.toggle('hidden', state.accessory !== 'glasses');
+
+            var healed = state.heal >= 100;
+            document.getElementById('legBandage').classList.toggle('hidden', healed);
+            document.getElementById('bandageWrapper').classList.toggle('hidden', healed);
+            document.getElementById('healLabel').textContent = healed ? '💚 Sol Arka Bacak İyileşti!' : '🩹 Sol Arka Bacak İyileşme';
+
+            document.getElementById('eyesOpen').classList.toggle('hidden', state.sleeping);
+            document.getElementById('eyesClosed').classList.toggle('hidden', !state.sleeping);
+            document.getElementById('zzzLayer').classList.toggle('hidden', !state.sleeping);
+            document.getElementById('soundToggleBtn').textContent = soundOn ? '🔊' : '🔇';
+
+            var room = state.room;
+            document.getElementById('toolsSalon').classList.toggle('hidden', room !== 'day');
+            document.getElementById('toolsKitchen').classList.toggle('hidden', room !== 'kitchen');
+            document.getElementById('toolsBath').classList.toggle('hidden', room !== 'bath');
+            document.getElementById('toolsBedroom').classList.toggle('hidden', room !== 'bedroom');
+
+            var pile = document.getElementById('kibblePile');
+            pile.style.opacity = state.bowlLevel > 0 ? Math.max(0.25, state.bowlLevel / 100) : 0;
+            document.getElementById('bowlPercentLabel').textContent = state.bowlLevel > 0 ? ('%' + Math.ceil(state.bowlLevel) + ' Dolu') : 'Boş';
+
+            var catWrap = document.getElementById('catWrapper');
+            catWrap.classList.toggle('cat-at-bowl', room === 'kitchen' && state.bowlLevel > 0 && !state.sleeping);
+            catWrap.classList.toggle('cat-curled', room === 'bedroom' || state.sleeping);
+
+            document.getElementById('catBlanketOverlay').classList.toggle('hidden', !state.sleeping);
+            document.getElementById('toolBlanket').classList.toggle('hidden', state.sleeping);
+
+            document.getElementById('catFoamOverlay').style.opacity = state.foamOpacity;
+            document.getElementById('catWetOverlay').style.opacity = state.wetOpacity;
+
+            var theme = (state.sleeping && room === 'bedroom') ? 'night' : room;
+            document.body.className = 'room-' + theme + ' min-h-screen w-full flex flex-col transition-colors duration-700';
+            document.getElementById('roomFloor').className = 'absolute bottom-0 inset-x-0 h-16 floor-' + theme + ' transition-colors duration-700 z-10';
+            document.getElementById('nightStars').classList.toggle('hidden', theme !== 'night' && theme !== 'bedroom');
+
+            var tabs = document.querySelectorAll('.room-tab');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('room-tab-active', tabs[i].dataset.room === room);
+
+            var bubble = document.getElementById('moodBubble');
+            if (state.sleeping) bubble.textContent = 'Battaniyenin altında mışıl mışıl uyuyor... 💤';
+            else if (room === 'kitchen' && state.bowlLevel > 0) bubble.textContent = 'Kıtır kıtır... 10 dakikada bitirecek 🥣';
+            else if (room === 'bath' && state.bathStep === 1) bubble.textContent = 'Köpüklü! Duşu 3 sn üstünde gezdirip durula 🚿';
+            else if (room === 'bath' && state.bathStep === 2) bubble.textContent = 'Islak! Havluyu 10 sn üstünde gezdirip kurula 🧺';
+            else if (room === 'bath') bubble.textContent = 'Sabunu 5 sn üstünde gezdirip köpürt 🧼';
+            else if (room === 'bedroom') bubble.textContent = 'Battaniyeyi kıvrılan Şanslı\'nın üstüne ört 🌙';
+            else if (state.bowlLevel > 0) bubble.textContent = 'Mamam yarım kaldı... mutfağa dönelim mi? 🥺';
+            else bubble.textContent = healed ? 'Bacağım iyileşti! Hadi yumakla oynayalım 🧶' : 'Bandajı veya yumağı Şanslı\'ya sürükle 🐾';
+
+            updateCooldownLabels();
+        }
+
+        function addXP(amt) {
+            state.xp += amt;
+            if (state.xp >= 100) {
+                state.xp -= 100; state.level += 1;
+                spawnConfetti(); showToast('🎉 Seviye atladık! Lv.' + state.level);
+            }
+        }
+
+        function isOver(elA, elB) {
+            var a = elA.getBoundingClientRect(), b = elB.getBoundingClientRect();
+            var cx = a.left + a.width / 2, cy = a.top + a.height / 2;
+            return cx >= b.left - 18 && cx <= b.right + 18 && cy >= b.top - 18 && cy <= b.bottom + 18;
+        }
+
+        function makeTimedScrubTool(toolId, targetId, durationMs, labelText, onTick, onComplete, beforeStart) {
+            var el = document.getElementById(toolId);
+            var startX = 0, startY = 0, active = false, holdingOver = false;
+            var elapsed = 0, timer = null;
+            var box = document.getElementById('bathProgressBox');
+            var bar = document.getElementById('bathProgressBar');
+            var lbl = document.getElementById('bathProgressLabel');
+            function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+            function start(e) {
+                if (el.classList.contains('tool-disabled')) return;
+                if (beforeStart && !beforeStart()) return;
+                active = true; elapsed = 0; holdingOver = false;
+                el.classList.add('dragging');
+                var p = e.touches ? e.touches[0] : e;
+                startX = p.clientX; startY = p.clientY;
+                stopTimer();
+                timer = setInterval(function() {
+                    if (!active || !holdingOver) return;
+                    elapsed += 50;
+                    var ratio = Math.min(1, elapsed / durationMs);
+                    var pct = Math.round(ratio * 100);
+                    var remSec = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
+                    box.classList.remove('hidden');
+                    lbl.textContent = labelText + ' (' + remSec + 's)';
+                    bar.style.width = pct + '%';
+                    onTick(ratio);
+                    if (ratio >= 1) {
+                        stopTimer(); active = false;
+                        el.classList.remove('dragging'); el.style.transform = '';
+                        box.classList.add('hidden');
+                        onComplete();
+                    }
+                }, 50);
+                e.preventDefault();
+            }
+            function move(e) {
+                if (!active) return;
+                var p = e.touches ? e.touches[0] : e;
+                el.style.transform = 'translate(' + (p.clientX - startX) + 'px, ' + (p.clientY - startY) + 'px) scale(1.22)';
+                holdingOver = isOver(el, document.getElementById(targetId));
+                e.preventDefault();
+            }
+            function end() {
+                if (!active) return;
+                active = false; holdingOver = false; stopTimer();
+                el.classList.remove('dragging'); el.style.transform = '';
+                box.classList.add('hidden');
+            }
+            el.addEventListener('mousedown', start); window.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+            el.addEventListener('touchstart', start, { passive: false }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+        }
+
+        var soapWarningAccepted = false;
+        makeTimedScrubTool('toolSoap', 'catTarget', 5000, '🧼 Sabunlanıyor', function(ratio) {
+            state.foamOpacity = ratio;
+            document.getElementById('catFoamOverlay').style.opacity = state.foamOpacity;
+            if (Math.random() < 0.25) spawnBubbles(1);
+        }, function() {
+            soapWarningAccepted = false;
+            state.bathStep = 1; state.foamOpacity = 1; state.wetOpacity = 0;
+            playTone(620, 0.14);
+            showToast('Mis gibi köpüklendi! Şimdi duş başlığını 3 sn gezdir 🚿');
+            pushState('Şanslı\'yı köpürttü 🧼');
+        }, function() {
+            if (state.bowlLevel > 0 && !soapWarningAccepted) {
+                askConfirm('Mamam varken beni yıkarsan ağlarım! 🥺 (-10 Mutluluk)', function() {
+                    state.happy = clamp(state.happy - 10); soapWarningAccepted = true; updateUI();
+                    showToast('Şimdi sabunu tekrar tutup 5 sn köpürtebilirsin 🧼');
+                });
+                return false;
+            }
+            return true;
+        });
+
+        makeTimedScrubTool('toolShower', 'catTarget', 3000, '🚿 Durulanıyor', function(ratio) {
+            state.foamOpacity = Math.max(0, 1 - ratio);
+            state.wetOpacity = ratio;
+            document.getElementById('catFoamOverlay').style.opacity = state.foamOpacity;
+            document.getElementById('catWetOverlay').style.opacity = state.wetOpacity;
+            if (Math.random() < 0.35) spawnWaterDrops(1);
+        }, function() {
+            state.bathStep = 2; state.foamOpacity = 0; state.wetOpacity = 1;
+            playTone(500, 0.14);
+            showToast('Durulandı! Şimdi havluyu 10 sn gezdirip kurula 🧺');
+            pushState('Şanslı\'yı duruladı 🚿');
+        });
+
+        makeTimedScrubTool('toolTowel', 'catTarget', 10000, '🧺 Kurulanıyor', function(ratio) {
+            state.wetOpacity = Math.max(0, 1 - ratio);
+            document.getElementById('catWetOverlay').style.opacity = state.wetOpacity;
+        }, function() {
+            state.bathStep = 0; state.foamOpacity = 0; state.wetOpacity = 0;
+            state.clean = clamp(state.clean + 28); state.happy = clamp(state.happy + 6);
+            state.nextBathAt = Date.now() + COOLDOWNS.bath;
+            addXP(18); spawnEffect('✨'); playTone(700, 0.16);
+            triggerFluff();
+            pushState('Şanslı\'yı kuruladı, tüyleri kabardı! 🧺');
+        });
+
+        function makeDraggable(toolId, targetId, onDrop) {
+            var el = document.getElementById(toolId);
+            var startX = 0, startY = 0, active = false;
+            function start(e) {
+                if (el.classList.contains('tool-disabled')) return;
+                active = true; el.classList.add('dragging');
+                var p = e.touches ? e.touches[0] : e;
+                startX = p.clientX; startY = p.clientY;
+                e.preventDefault();
+            }
+            function move(e) {
+                if (!active) return;
+                var p = e.touches ? e.touches[0] : e;
+                el.style.transform = 'translate(' + (p.clientX - startX) + 'px, ' + (p.clientY - startY) + 'px) scale(1.22)';
+                e.preventDefault();
+            }
+            function end() {
+                if (!active) return;
+                active = false;
+                if (isOver(el, document.getElementById(targetId))) onDrop();
+                el.classList.remove('dragging'); el.style.transform = '';
+            }
+            el.addEventListener('mousedown', start); window.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+            el.addEventListener('touchstart', start, { passive: false }); window.addEventListener('touchmove', move, { passive: false }); window.addEventListener('touchend', end);
+        }
+
+        makeDraggable('toolFoodBag', 'foodBowlTarget', function() {
+            if (Date.now() < state.nextFeedAt || state.bowlLevel > 0) return;
+            state.sleeping = false; state.bowlLevel = 100;
+            state.nextFeedAt = Date.now() + COOLDOWNS.feed;
+            addXP(15); spawnEffect('🍖'); playTone(560, 0.14);
+            showToast('Mama kabı doldu! 10 dakika içinde bitirecek 🥣');
+            pushState('ŞANSLI\'nın mama kabını doldurdu 🛍️');
+        });
+
+        function doPlayYarn() {
+            state.sleeping = false; state.happy = clamp(state.happy + 18); state.energy = clamp(state.energy - 12);
+            state.nextPlayAt = Date.now() + COOLDOWNS.play;
+            addXP(16); playTone(720, 0.14);
+            var yarn = document.getElementById('yarnBallAnim'), cat = document.getElementById('catWrapper');
+            yarn.classList.remove('hidden', 'yarn-active'); cat.classList.remove('cat-playing');
+            void yarn.offsetWidth;
+            yarn.classList.add('yarn-active'); cat.classList.add('cat-playing');
+            setTimeout(function() { yarn.classList.add('hidden'); }, 4200);
+            pushState('Yumakla oynadı 🧶');
+        }
+
+        makeDraggable('toolYarn', 'catTarget', function() {
+            if (Date.now() < state.nextPlayAt) return;
+            if (state.bowlLevel > 0) {
+                askConfirm('Mamam varken oyun oynatırsan ağlarım! 🥺 (-10 Mutluluk)', function() {
+                    state.happy = clamp(state.happy - 10); doPlayYarn();
+                });
+                return;
+            }
+            doPlayYarn();
+        });
+
+        makeDraggable('toolBandage', 'catTarget', function() {
+            if (state.heal >= 100 || Date.now() < state.nextHealAt) return;
+            state.heal = clamp(state.heal + 50); state.happy = clamp(state.happy + 10);
+            state.nextHealAt = Date.now() + COOLDOWNS.heal;
+            addXP(20); spawnEffect('💚'); playTone(640, 0.16);
+            if (state.heal >= 100) {
+                spawnConfetti();
+                showToast('Harika! Sol arka bacak tamamen iyileşti 💚');
+                pushState('Son bandajı sardı, Şanslı iyileşti! 💚');
+            } else {
+                showToast('Pansuman yapıldı! İyileşme %' + state.heal + ' 🩹');
+                pushState('Pansuman yaptı (%' + state.heal + ') 🩹');
+            }
+        });
+
+        makeDraggable('toolBlanket', 'catTarget', function() {
+            state.sleeping = true; playTone(420, 0.18); spawnEffect('💤');
+            showToast('Battaniye örtüldü, iyi uykular Şanslı 🌙');
+            pushState('Battaniyesini örtüp uyuttu 🌙');
+        });
+
+        document.getElementById('catBlanketOverlay').addEventListener('click', function() {
+            state.sleeping = false; playTone(540, 0.14);
+            showToast('Günaydın Şanslı! ☀️');
+            pushState('Şanslı\'yı uyandırdı ☀️');
+        });
+
+        var tabs = document.querySelectorAll('.room-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].addEventListener('click', function() {
+                var targetRoom = this.dataset.room;
+                if (targetRoom === state.room) return;
+                if (state.sleeping) return showToast('Şanslı uyuyor! Önce battaniyesine dokunup uyandır 💤');
+                if (state.bathStep !== 0) return showToast(state.bathStep === 1 ? 'Önce köpükleri durulamalısın! 🚿' : 'Önce Şanslı\'yı kurulamalısın! 🧺');
+                if (state.bowlLevel > 0 && targetRoom === 'bedroom') return showToast('Maması bitmeden uyuyamaz! 🥣');
+                state.room = targetRoom;
+                playTone(460, 0.08);
+                pushState('Oda: ' + this.textContent.trim());
+            });
+        }
+
+        // Aksesuar Dolabı
+        document.getElementById('openClosetBtn').addEventListener('click', function() {
+            document.getElementById('closetModal').classList.remove('hidden');
+        });
+        document.getElementById('closeClosetBtn').addEventListener('click', function() {
+            document.getElementById('closetModal').classList.add('hidden');
+        });
+        var accBtns = document.querySelectorAll('.acc-btn');
+        for (var a = 0; a < accBtns.length; a++) {
+            accBtns[a].addEventListener('click', function() {
+                var acc = this.dataset.acc;
+                if (acc === 'hat' && state.level < 2) return showToast('Uyku şapkası Lv.2\'de açılır! 🌙');
+                if (acc === 'glasses' && state.level < 3) return showToast('Güneş gözlüğü Lv.3\'te açılır! 🕶️');
+                state.accessory = acc;
+                document.getElementById('closetModal').classList.add('hidden');
+                playTone(620, 0.12);
+                pushState('Aksesuar değiştirdi 🎀');
+            });
+        }
+
+        // Ortak Not Defteri
+        document.getElementById('openNotesBtn').addEventListener('click', function() {
+            renderNotes();
+            document.getElementById('notesModal').classList.remove('hidden');
+        });
+        document.getElementById('closeNotesBtn').addEventListener('click', function() {
+            document.getElementById('notesModal').classList.add('hidden');
+        });
+        document.getElementById('addNoteBtn').addEventListener('click', function() {
+            var inp = document.getElementById('noteInput');
+            var text = inp.value.trim();
+            if (!text) return;
+            if (!Array.isArray(state.notes)) state.notes = [];
+            var timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            state.notes.unshift({ text: text, time: timeStr, by: CLIENT_ID });
+            if (state.notes.length > 30) state.notes.pop();
+            inp.value = '';
+            renderNotes();
+            pushState('Yeni not bıraktı 💌');
+        });
+
+        // Giriş
+        var lockScreen = document.getElementById('lockScreen'), gameContainer = document.getElementById('gameContainer');
+        function enterGame() {
+            syncRealTime();
+            lockScreen.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+            gameContainer.classList.add('flex');
+            updateUI();
+        }
+        document.getElementById('unlockBtn').addEventListener('click', function() {
+            var v = document.getElementById('secretInput').value.trim().toLowerCase();
+            if (v === '19.10.2026') enterGame();
+            else document.getElementById('lockError').classList.remove('hidden');
+        });
+        document.getElementById('secretInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+        });
+        document.getElementById('soundToggleBtn').addEventListener('click', function() { soundOn = !soundOn; updateUI(); });
+
+        document.getElementById('catWrapper').addEventListener('click', function() {
+            if (state.sleeping) return;
+            var w = document.getElementById('catWrapper');
+            w.classList.add('cat-purr'); setTimeout(function() { w.classList.remove('cat-purr'); }, 600);
+            state.happy = clamp(state.happy + 3); spawnEffect('💖'); playTone(580, 0.1);
+            if (Math.random() < 0.2) {
+                showToast(SURPRISE_QUOTES[Math.floor(Math.random() * SURPRISE_QUOTES.length)]);
+            }
+            pushState('Şanslı\'yı okşadı 💖');
+        });
+
+        function pullFromFirebase() {
+            if (!FIREBASE_DB_URL) return;
+            fetch(FIREBASE_DB_URL + '/sansli.json')
+                .then(function(r) { return r.json(); })
+                .then(function(remote) {
+                    if (remote && remote.updatedAt > state.updatedAt) applyRemoteState(remote);
+                })
+                .catch(function() {});
+        }
+        setInterval(pullFromFirebase, 2000);
+        pullFromFirebase();
+
+        setInterval(function() { syncRealTime(); updateUI(); }, 1000);
+    </script>
+</body>
+</html>
